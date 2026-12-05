@@ -1,0 +1,29 @@
+{
+  "documents": {
+    "claim_form": {"name": "Signed claim form", "synonyms": ["claim form"]},
+    "photo_id": {"name": "Photo ID of the patient", "synonyms": ["photo id", "id proof", "aadhaar", "pan card", "id card", "id"]},
+    "health_card": {"name": "Insurer health card / e-card", "synonyms": ["health card", "e-card", "ecard", "insurance card"]},
+    "preauth_form": {"name": "Pre-authorisation form from the hospital", "synonyms": ["pre-authorisation", "pre-authorization", "preauth", "pre auth"]},
+    "discharge_summary": {"name": "Discharge summary", "synonyms": ["discharge summary", "discharge card"]},
+    "final_bill": {"name": "Final hospital bill with break-up", "synonyms": ["final bill", "hospital bill", "bill", "bills", "invoice"]},
+    "payment_receipts": {"name": "Payment receipts", "synonyms": ["payment receipts", "receipts", "receipt"]},
+    "investigation_reports": {"name": "Investigation / lab reports", "synonyms": ["investigation reports", "lab reports", "test reports", "reports", "scans"]},
+    "prescriptions": {"name": "Doctor prescriptions", "synonyms": ["prescriptions", "prescription"]},
+    "cancelled_cheque": {"name": "Cancelled cheque for bank transfer", "synonyms": ["cancelled cheque", "canceled cheque", "cheque"]},
+    "fir_or_mlc": {"name": "FIR or medico-legal certificate (accident)", "synonyms": ["fir", "mlc", "medico-legal", "police report"]},
+    "lens_invoice": {"name": "Intra-ocular lens invoice / sticker", "synonyms": ["lens invoice", "lens sticker", "iol sticker", "lens bill"]}
+  },
+  "by_claim_type": {
+    "cashless": ["preauth_form", "health_card", "photo_id", "discharge_summary", "final_bill"],
+    "reimbursement": ["claim_form", "photo_id", "discharge_summary", "final_bill", "payment_receipts", "investigation_reports", "cancelled_cheque"]
+  },
+  "by_care_type": {
+    "opd": ["prescriptions"]
+  },
+  "by_treatment": {
+    "CATARACT": ["lens_invoice"],
+    "FRACTURE": ["fir_or_mlc"]
+  },
+  "accident_extra": ["fir_or_mlc"],
+  "clause_id": "GEN-6.2"
+}
