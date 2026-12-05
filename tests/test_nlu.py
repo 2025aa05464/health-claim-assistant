@@ -92,3 +92,21 @@ def test_no_with_new_value_is_a_correction(nlu):
 def test_accident_and_fracture(nlu):
     r = nlu.parse("I fell from the stairs and broke my arm", today=TODAY)
     assert r.slots["treatment"] == "FRACTURE" and r.slots["accident"] is True
+
+
+# ---- regression tests for defects found while integrating with the dialogue manager (Step 6)
+def test_negated_treatment_is_ignored(nlu):
+    assert nlu.parse("sorry, it was dengue not cataract", today=TODAY).slots["treatment"] == "DENGUE"
+    assert nlu.parse("dengue instead of cataract", today=TODAY).slots["treatment"] == "DENGUE"
+
+
+@pytest.mark.parametrize("text,slot", [("all", "documents_all"), ("all of them", "documents_all"),
+                                       ("none", "documents_none")])
+def test_short_document_answers(nlu, text, slot):
+    r = nlu.parse(text, expected="documents", today=TODAY)
+    assert r.slots.get(slot) is True and r.intent == "provide_info"
+
+
+def test_correction_date_is_not_forced_into_expected_slot(nlu):
+    r = nlu.parse("make it Friday instead", expected="discharge_date", today=TODAY)
+    assert "discharge_date" not in r.slots and r.slots["date"] == date(2026, 12, 4)
