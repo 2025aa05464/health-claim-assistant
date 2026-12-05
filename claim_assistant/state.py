@@ -1,7 +1,7 @@
 
 """Dialogue state: what the assistant knows so far, across turns.
 
-Owner: Member 2 (dialogue state + dialogue manager).
+Owner: Sheetal Prakash Baranwal (Student ID 2025AA05353) (dialogue state + dialogue manager).
 
 The state holds:
   * goal      - what the user is trying to do (file_claim, check_coverage, ...)
