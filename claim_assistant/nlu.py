@@ -225,7 +225,7 @@ class NLU:
 
         # 3) dictionary slots
         if treatments := self.treatment_matcher.find_all(work):
-            slots["treatment"] = treatments[0]
+            slots["treatment"] = self._pick_treatment(work, treatments)
         if re.search(r"\bcashless\b", work, re.I):
             slots["claim_type"] = "cashless"
         elif re.search(r"reimburs|paid (it )?(myself|from my pocket|out of pocket)|paid the (hospital|bill)", work, re.I):
@@ -241,7 +241,11 @@ class NLU:
             if re.search(pattern, work, re.I):
                 slots["relation"] = rel
                 break
-        if expected == "documents" or DOC_CUE_RE.search(work):
+        if expected == "documents" and re.match(r"^\s*(i have )?(all|all of them|everything|all documents)\b", work, re.I):
+            slots["documents_all"] = True          # short reply to "which documents do you have?"
+        elif expected == "documents" and re.match(r"^\s*(none|nothing|none of them)\b", work, re.I):
+            slots["documents_none"] = True
+        elif expected == "documents" or DOC_CUE_RE.search(work):
             self._extract_documents(work, slots)
 
         # 4) intent
@@ -249,6 +253,26 @@ class NLU:
         is_corr = (bool(CORRECTION_RE.search(raw)) or bool(re.match(r"^(no|nope|nah)\b", raw, re.I) and slots)) \
             and intent not in ("cancel", "out_of_scope")
         return NLUResult(raw, intent, round(conf, 3), slots, is_corr)
+
+    # ---------- treatment choice
+    def _pick_treatment(self, work: str, codes: list[str]) -> str:
+        """'it was dengue, not cataract' -> DENGUE. Drop treatments that are negated."""
+        if len(codes) == 1:
+            return codes[0]
+        low = work.lower()
+        kept = []
+        for code in codes:
+            negated = False
+            for rx, c in self.treatment_matcher.patterns:
+                if c != code:
+                    continue
+                m = rx.search(low)
+                if m and re.search(r"\b(not|no|instead of|rather than)\s+(?:\w+\s+){0,2}$", low[:m.start()]):
+                    negated = True
+                    break
+            if not negated:
+                kept.append(code)
+        return (kept or codes)[0]
 
     # ---------- intent
     def _intent(self, raw: str, slots: dict, expected: str | None) -> tuple[str, float]:
@@ -278,7 +302,7 @@ class NLU:
         has_task_slots = any(k in slots for k in (
             "policy_number", "policy_number_invalid", "treatment", "admission_date",
             "discharge_date", "date", "claimed_amount", "claim_type", "relation",
-            "documents_have", "documents_missing", "documents_all", "accident"))
+            "documents_have", "documents_missing", "documents_all", "documents_none", "accident"))
         # A question that names a treatment and asks about cover is a coverage check.
         if "treatment" in slots and re.search(r"\b(cover\w*|included|pay for)\b", raw, re.I) and "?" in raw + "?" \
                 and re.match(r"^(is|are|does|do|will|would|can|am)\b", raw, re.I):
@@ -323,8 +347,8 @@ class NLU:
         role = self._closest_cue(before)
         if role:
             slots[role] = d
-        elif expected in ("admission_date", "discharge_date"):
-            slots[expected] = d
+        elif expected in ("admission_date", "discharge_date") and not CORRECTION_RE.search(original):
+            slots[expected] = d   # a correction ("make it Friday instead") is left for the dialogue manager
         else:
             slots["date"] = d  # role unknown: the dialogue manager decides
         return work
