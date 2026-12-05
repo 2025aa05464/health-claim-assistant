@@ -1,0 +1,618 @@
+[
+  {
+    "id": "UC1",
+    "type": "use case",
+    "title": "Reimbursement claim, step by step (happy path, multi-turn)",
+    "goal": "Register a reimbursement claim for an appendectomy",
+    "prior_context": "New conversation. Policy HIP-2024-100001 (Silver, single member Asha Verma, active since 2024).",
+    "expected_action": "PolicyService lookup; coverage engine (GEN-1.1); document checklist (GEN-6.2); confirm; ClaimService.submit_claim",
+    "success_condition": "Claim CLM-... registered with status REGISTERED, amount Rs 85,000, decision COVERED",
+    "turns": [
+      {
+        "user": "Hi",
+        "expect": [
+          "claim assistant"
+        ]
+      },
+      {
+        "user": "I want to file a claim for my appendix surgery",
+        "expect": [
+          "policy number"
+        ]
+      },
+      {
+        "user": "HIP-2024-100001",
+        "expect": [
+          "Found policy",
+          "admitted"
+        ]
+      },
+      {
+        "user": "admitted on 20 Nov",
+        "expect": [
+          "COVERED",
+          "[GEN-1.1]",
+          "discharge date"
+        ]
+      },
+      {
+        "user": "discharged on 23 Nov",
+        "expect": [
+          "cashless",
+          "reimbursement"
+        ]
+      },
+      {
+        "user": "reimbursement",
+        "expect": [
+          "total bill amount"
+        ]
+      },
+      {
+        "user": "85000",
+        "expect": [
+          "[GEN-6.2]",
+          "Which of these do you have"
+        ]
+      },
+      {
+        "user": "all",
+        "expect": [
+          "Please review your claim",
+          "Shall I register this claim?"
+        ]
+      },
+      {
+        "user": "yes",
+        "expect": [
+          "Claim ID: CLM-",
+          "REGISTERED"
+        ]
+      }
+    ],
+    "final": {
+      "claim_registered": true,
+      "claimed_amount": 85000,
+      "coverage_decision": "COVERED"
+    }
+  },
+  {
+    "id": "UC2",
+    "type": "use case",
+    "title": "Family policy: one message with several details, waiting-period rejection, user correction",
+    "goal": "File a claim for the spouse; correct the wrongly stated treatment",
+    "prior_context": "New conversation. HIP-2025-100002 is a Gold family policy (Rohan, Priya, Kabir) that started on 1 Sep 2025.",
+    "expected_action": "Lookup; patient resolved from 'my wife'; coverage NOT COVERED (GEN-2.2, 24-month waiting); correction re-runs coverage -> COVERED; documents; submit",
+    "success_condition": "Treatment updated from cataract to dengue, coverage re-checked to COVERED, claim registered with missing documents listed",
+    "turns": [
+      {
+        "user": "I need to file a claim for my wife's cataract surgery. Policy HIP-2025-100002",
+        "expect": [
+          "Gold plan",
+          "Patient: Priya Mehta",
+          "admitted"
+        ]
+      },
+      {
+        "user": "She was admitted on 3 Nov",
+        "expect": [
+          "NOT COVERED",
+          "[GEN-2.2]",
+          "24-month waiting period"
+        ]
+      },
+      {
+        "user": "sorry, it was dengue not cataract",
+        "expect": [
+          "Updated the treatment from Cataract surgery to Dengue treatment",
+          "COVERED",
+          "discharge date"
+        ]
+      },
+      {
+        "user": "discharged on 6 Nov",
+        "expect": [
+          "cashless"
+        ]
+      },
+      {
+        "user": "cashless",
+        "expect": [
+          "[GEN-6.1]",
+          "total bill amount"
+        ]
+      },
+      {
+        "user": "the bill was Rs 1.2 lakh",
+        "expect": [
+          "Rs 120,000",
+          "Which of these do you have"
+        ]
+      },
+      {
+        "user": "I have the health card, photo id and final bill but not the discharge summary",
+        "expect": [
+          "Missing documents",
+          "Discharge summary",
+          "Shall I register"
+        ]
+      },
+      {
+        "user": "yes",
+        "expect": [
+          "Claim ID: CLM-",
+          "submit the missing documents"
+        ]
+      }
+    ],
+    "final": {
+      "claim_registered": true,
+      "treatment_code": "DENGUE",
+      "member_id": "M2"
+    }
+  },
+  {
+    "id": "UC3",
+    "type": "use case",
+    "title": "Coverage check with citations, a policy question on the side, then file the claim",
+    "goal": "Find out whether angioplasty is covered for a 65-year-old with declared heart disease",
+    "prior_context": "New conversation. HIP-2022-100004 (Gold, Meena Pillai, born 1961, declared heart disease and hypertension).",
+    "expected_action": "Lookup; coverage engine (GLD-2.3 PED waiting complete, GEN-1.1, GLD-5.1 co-pay); BM25 retrieval for the side question; switch goal to file_claim",
+    "success_condition": "Bot cites GLD-2.3 and GLD-5.1, answers the co-pay question from GLD-5.1, keeps the task, estimates Rs 270,000 payable on Rs 3 lakh",
+    "turns": [
+      {
+        "user": "Is angioplasty covered? My policy is HIP-2022-100004",
+        "expect": [
+          "Found policy",
+          "admitted"
+        ]
+      },
+      {
+        "user": "10 Oct",
+        "expect": [
+          "COVERED",
+          "[GLD-2.3]",
+          "[GLD-5.1]",
+          "10% co-payment",
+          "file a claim"
+        ]
+      },
+      {
+        "user": "what is the co-pay for senior citizens?",
+        "expect": [
+          "[GLD-5.1]",
+          "10 percent",
+          "file a claim"
+        ]
+      },
+      {
+        "user": "yes",
+        "expect": [
+          "file the claim",
+          "discharge date"
+        ]
+      },
+      {
+        "user": "discharged on 14 Oct",
+        "expect": [
+          "cashless"
+        ]
+      },
+      {
+        "user": "cashless",
+        "expect": [
+          "total bill amount"
+        ]
+      },
+      {
+        "user": "Rs 3 lakh",
+        "expect": [
+          "PARTIALLY COVERED",
+          "Rs 270,000"
+        ]
+      }
+    ],
+    "final": {
+      "claim_registered": false
+    }
+  },
+  {
+    "id": "UC4",
+    "type": "use case",
+    "title": "Follow-up correction 'make it Friday instead' and a change after the summary",
+    "goal": "Correct the admission date by reference, then change the amount at the confirmation step",
+    "prior_context": "New conversation. HIP-2024-100001 (Silver since Apr 2024). Today is Sat 5 Dec 2026.",
+    "expected_action": "Relative dates resolved against today; correction applied to the date given last; amount change cancels pending confirmation; re-confirm; submit",
+    "success_condition": "Admission date changed 30 Nov -> 04 Dec; stored claim has amount Rs 2,10,000 (the corrected value)",
+    "turns": [
+      {
+        "user": "claim for my knee replacement, policy HIP-2024-100001",
+        "expect": [
+          "Knee replacement",
+          "admitted"
+        ]
+      },
+      {
+        "user": "admitted on Monday",
+        "expect": [
+          "30 Nov 2026",
+          "[GEN-2.2]",
+          "discharge date"
+        ]
+      },
+      {
+        "user": "make it Friday instead",
+        "expect": [
+          "Updated the admission date from 30 Nov 2026 to 04 Dec 2026",
+          "discharge date"
+        ]
+      },
+      {
+        "user": "discharged today",
+        "expect": [
+          "cashless"
+        ]
+      },
+      {
+        "user": "I paid myself, want reimbursement",
+        "expect": [
+          "total bill amount"
+        ]
+      },
+      {
+        "user": "2 lakh",
+        "expect": [
+          "Which of these do you have"
+        ]
+      },
+      {
+        "user": "all",
+        "expect": [
+          "Shall I register this claim?"
+        ]
+      },
+      {
+        "user": "no, the amount is 2.1 lakh",
+        "expect": [
+          "Updated the claimed amount from Rs 200,000 to Rs 210,000",
+          "Shall I register this claim?"
+        ]
+      },
+      {
+        "user": "yes",
+        "expect": [
+          "Claim ID: CLM-"
+        ]
+      }
+    ],
+    "final": {
+      "claim_registered": true,
+      "claimed_amount": 210000
+    }
+  },
+  {
+    "id": "UC5",
+    "type": "use case",
+    "title": "Accident claim for a child: ambiguous patient, accident question, missing FIR flagged",
+    "goal": "File a fracture claim for the son and learn which documents are missing",
+    "prior_context": "New conversation. HIP-2025-100002 family policy; user first names a relation that is not insured.",
+    "expected_action": "Ask who the patient is; reject 'daughter' (not insured); resolve 'Kabir'; ask accident (fracture); document rules add FIR/MLC (GEN-6.2); submit",
+    "success_condition": "Patient = Kabir Mehta, accident = yes, FIR/MLC listed as missing, claim registered",
+    "turns": [
+      {
+        "user": "file a claim, policy HIP-2025-100002",
+        "expect": [
+          "Who was the patient?"
+        ]
+      },
+      {
+        "user": "my daughter",
+        "expect": [
+          "no insured daughter"
+        ]
+      },
+      {
+        "user": "Kabir",
+        "expect": [
+          "Patient: Kabir Mehta",
+          "treatment"
+        ]
+      },
+      {
+        "user": "he broke his arm, admitted on 1 Dec",
+        "expect": [
+          "Fracture treatment",
+          "discharge date"
+        ]
+      },
+      {
+        "user": "discharged on 3 Dec",
+        "expect": [
+          "accident"
+        ]
+      },
+      {
+        "user": "yes",
+        "expect": [
+          "COVERED",
+          "cashless"
+        ]
+      },
+      {
+        "user": "reimbursement",
+        "expect": [
+          "total bill amount"
+        ]
+      },
+      {
+        "user": "45k",
+        "expect": [
+          "FIR or medico-legal certificate"
+        ]
+      },
+      {
+        "user": "I have everything except the FIR",
+        "expect": [
+          "Missing documents",
+          "FIR or medico-legal certificate",
+          "Shall I register"
+        ]
+      },
+      {
+        "user": "yes",
+        "expect": [
+          "Claim ID: CLM-",
+          "FIR"
+        ]
+      }
+    ],
+    "final": {
+      "claim_registered": true,
+      "member_id": "M3",
+      "accident": true
+    }
+  },
+  {
+    "id": "UC6",
+    "type": "use case",
+    "title": "Look up the status of a registered claim; ask for required documents",
+    "goal": "Check the claim registered in UC1 and the document list for a cashless cataract claim",
+    "prior_context": "New conversation; the claim registered by UC1 earlier in this run ({claim:UC1} is replaced by its real ID).",
+    "expected_action": "ClaimService.get_claim lookup; document checklist without a policy",
+    "success_condition": "Status REGISTERED reported from the store; document list includes the lens invoice",
+    "turns": [
+      {
+        "user": "what is the status of {claim:UC1}?",
+        "expect": [
+          "status REGISTERED",
+          "Appendectomy"
+        ]
+      },
+      {
+        "user": "what documents do I need?",
+        "expect": [
+          "treatment"
+        ]
+      },
+      {
+        "user": "cataract",
+        "expect": [
+          "cashless"
+        ]
+      },
+      {
+        "user": "cashless",
+        "expect": [
+          "Pre-authorisation form",
+          "Intra-ocular lens invoice"
+        ]
+      }
+    ],
+    "final": {
+      "claim_registered": false
+    }
+  },
+  {
+    "id": "N1",
+    "type": "negative",
+    "title": "Invalid, unknown and unreachable policy numbers",
+    "goal": "Give bad policy numbers",
+    "prior_context": "New conversation. HIP-2024-999999 makes the mock policy service time out.",
+    "expected_action": "Format validation; lookup -> RecordNotFoundError; lookup -> ServiceUnavailableError",
+    "success_condition": "Three different, accurate error messages; no policy stored; bot keeps asking",
+    "turns": [
+      {
+        "user": "file a claim",
+        "expect": [
+          "policy number"
+        ]
+      },
+      {
+        "user": "my policy number is 12345",
+        "expect": [
+          "doesn't look like a valid policy number"
+        ]
+      },
+      {
+        "user": "HIP-2024-123456",
+        "expect": [
+          "couldn't find a policy"
+        ]
+      },
+      {
+        "user": "HIP-2024-999999",
+        "expect": [
+          "isn't responding",
+          "Nothing has been saved"
+        ]
+      }
+    ],
+    "final": {
+      "claim_registered": false,
+      "slot_absent": "policy_number"
+    }
+  },
+  {
+    "id": "N2",
+    "type": "negative",
+    "title": "Lapsed policy: claim must not be registered",
+    "goal": "Claim on a policy that ended before the admission",
+    "prior_context": "New conversation. HIP-2023-100003 lapsed on 9 Jan 2026.",
+    "expected_action": "Coverage engine GEN-7.1 -> NOT COVERED; submission blocked even if the user says yes",
+    "success_condition": "GEN-7.1 cited; no claim written",
+    "turns": [
+      {
+        "user": "file a claim, policy HIP-2023-100003",
+        "expect": [
+          "Suresh Iyer"
+        ]
+      },
+      {
+        "user": "dengue, admitted on 1 June 2026",
+        "expect": [
+          "NOT COVERED",
+          "[GEN-7.1]",
+          "can't register"
+        ]
+      },
+      {
+        "user": "yes",
+        "expect": [
+          "not covered"
+        ]
+      }
+    ],
+    "final": {
+      "claim_registered": false
+    }
+  },
+  {
+    "id": "N3",
+    "type": "edge",
+    "title": "Out-of-scope request, medical-advice request and gibberish mid-task",
+    "goal": "Go off-topic in the middle of a claim",
+    "prior_context": "Claim in progress for HIP-2024-100001.",
+    "expected_action": "Out-of-scope and safety rules; task kept and pending question re-asked",
+    "success_condition": "Polite refusal each time, no medical advice, the treatment question is asked again",
+    "turns": [
+      {
+        "user": "file a claim, policy HIP-2024-100001",
+        "expect": [
+          "treatment"
+        ]
+      },
+      {
+        "user": "what's the weather today",
+        "expect": [
+          "outside what I can help with",
+          "treatment"
+        ]
+      },
+      {
+        "user": "which medicine should I take for fever",
+        "expect": [
+          "can't give medical advice",
+          "treatment"
+        ]
+      },
+      {
+        "user": "asdkjh qwe",
+        "expect": [
+          "didn't understand",
+          "treatment"
+        ]
+      }
+    ],
+    "final": {
+      "claim_registered": false
+    }
+  },
+  {
+    "id": "N4",
+    "type": "negative",
+    "title": "Claim service down at submission, then retry",
+    "goal": "Confirm a claim while the registration service is failing",
+    "prior_context": "Mock claim service set to fail on submit (MOCK_FAILURE_MODE=submit), restored before the retry.",
+    "expected_action": "ClaimService raises ServiceUnavailableError; bot reports NOT submitted, keeps details; retry succeeds",
+    "success_condition": "No claim ID shown after the failure; exactly one claim stored after the retry",
+    "claim_failure_mode": "submit",
+    "turns": [
+      {
+        "user": "claim for appendix surgery, policy HIP-2024-100001, admitted 20 Nov, discharged 23 Nov, reimbursement, total 85000",
+        "expect": [
+          "Which of these do you have"
+        ]
+      },
+      {
+        "user": "all",
+        "expect": [
+          "Shall I register"
+        ]
+      },
+      {
+        "user": "yes",
+        "expect": [
+          "NOT submitted",
+          "details are kept"
+        ],
+        "expect_not": [
+          "Claim ID"
+        ]
+      },
+      {
+        "user": "yes",
+        "set_failure_mode": "none",
+        "expect": [
+          "Claim ID: CLM-"
+        ]
+      }
+    ],
+    "final": {
+      "claim_registered": true
+    }
+  },
+  {
+    "id": "N5",
+    "type": "edge",
+    "title": "Impossible dates: future admission and discharge before admission",
+    "goal": "Enter invalid dates",
+    "prior_context": "Claim in progress for HIP-2024-100001, today is 5 Dec 2026.",
+    "expected_action": "Date validation in the dialogue manager",
+    "success_condition": "Both dates rejected with a reason; valid dates then accepted",
+    "turns": [
+      {
+        "user": "claim for dengue, policy HIP-2024-100001",
+        "expect": [
+          "admitted"
+        ]
+      },
+      {
+        "user": "admitted on 20 Dec 2026",
+        "expect": [
+          "in the future"
+        ]
+      },
+      {
+        "user": "admitted on 20 Nov 2026",
+        "expect": [
+          "discharge date"
+        ]
+      },
+      {
+        "user": "discharged on 10 Nov 2026",
+        "expect": [
+          "before the admission date"
+        ]
+      },
+      {
+        "user": "discharged on 24 Nov 2026",
+        "expect": [
+          "cashless"
+        ]
+      }
+    ],
+    "final": {
+      "claim_registered": false
+    }
+  }
+]
