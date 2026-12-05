@@ -77,6 +77,9 @@ AMOUNT_PATTERNS = [
 ]
 MULTIPLIER = {"lakh": 100000, "lakhs": 100000, "lac": 100000, "lacs": 100000, "k": 1000, "thousand": 1000}
 
+FRACTURE_RE = re.compile(r"\b(broke|broken|fractured?|cracked)\s+(?:(?:my|his|her|their|the|a|an)\s+)?"
+                         r"(?:left\s+|right\s+)?(arm|leg|wrist|ankle|hip|bone|collarbone|elbow|finger|foot|hand)\b", re.I)
+
 RELATIONS = [
     (r"\b(my\s+)?(wife|husband|spouse)\b", "spouse"),
     (r"\b(my\s+)?son\b", "son"),
@@ -85,6 +88,7 @@ RELATIONS = [
 ]
 NEGATION_RE = re.compile(r"\b(not|don't|dont|do not|no|missing|lost|without|haven't|havent|yet to|didn't)\b", re.I)
 DOC_CUE_RE = re.compile(r"\b(have|has|got|attached|upload|uploaded|submitted|with me|documents?|papers?|missing|lost)\b", re.I)
+EXCEPT_RE = re.compile(r"\b(except|apart from|other than|but not|besides)\b", re.I)
 CLAUSE_SPLIT_RE = re.compile(r"\bbut\b|\bexcept\b|\bhowever\b|[;.]|,\s*(?=(?:not|no|don't|dont)\b)|\band\s+(?=(?:not|no)\b)", re.I)
 
 
@@ -226,6 +230,8 @@ class NLU:
         # 3) dictionary slots
         if treatments := self.treatment_matcher.find_all(work):
             slots["treatment"] = self._pick_treatment(work, treatments)
+        elif FRACTURE_RE.search(work):            # "he broke his arm", "she fractured her wrist"
+            slots["treatment"] = "FRACTURE"
         if re.search(r"\bcashless\b", work, re.I):
             slots["claim_type"] = "cashless"
         elif re.search(r"reimburs|paid (it )?(myself|from my pocket|out of pocket)|paid the (hospital|bill)", work, re.I):
@@ -241,7 +247,8 @@ class NLU:
             if re.search(pattern, work, re.I):
                 slots["relation"] = rel
                 break
-        if expected == "documents" and re.match(r"^\s*(i have )?(all|all of them|everything|all documents)\b", work, re.I):
+        if expected == "documents" and re.match(r"^\s*(i have )?(all|all of them|everything|all documents)\b", work, re.I) \
+                and not EXCEPT_RE.search(work):
             slots["documents_all"] = True          # short reply to "which documents do you have?"
         elif expected == "documents" and re.match(r"^\s*(none|nothing|none of them)\b", work, re.I):
             slots["documents_none"] = True
@@ -410,9 +417,15 @@ class NLU:
 
     # ---------- documents
     def _extract_documents(self, work: str, slots: dict) -> None:
-        if re.search(r"\b(all (the )?(documents|papers)|everything)\b", work, re.I) and not NEGATION_RE.search(work):
-            slots["documents_all"] = True
-            return
+        if re.search(r"\b(all (the )?(documents|papers)|everything|all of them)\b", work, re.I):
+            if m := EXCEPT_RE.search(work):          # "everything except the FIR"
+                slots["documents_all"] = True
+                if missing := self.document_matcher.find_all(work[m.end():]):
+                    slots["documents_missing"] = missing
+                return
+            if not NEGATION_RE.search(work):
+                slots["documents_all"] = True
+                return
         have, missing = [], []
         for clause in CLAUSE_SPLIT_RE.split(work):
             if not clause or not clause.strip():

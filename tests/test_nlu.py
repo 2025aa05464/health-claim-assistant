@@ -110,3 +110,15 @@ def test_short_document_answers(nlu, text, slot):
 def test_correction_date_is_not_forced_into_expected_slot(nlu):
     r = nlu.parse("make it Friday instead", expected="discharge_date", today=TODAY)
     assert "discharge_date" not in r.slots and r.slots["date"] == date(2026, 12, 4)
+
+
+@pytest.mark.parametrize("text", ["he broke his arm", "she fractured her left wrist", "my son broke a bone"])
+def test_fracture_phrases_with_any_pronoun(nlu, text):
+    # defect D4, found by scenario UC5 in scripts/run_scenarios.py
+    assert nlu.parse(text, today=TODAY).slots["treatment"] == "FRACTURE"
+
+
+def test_everything_except(nlu):
+    # defect D5, found by scenario UC5: "except" was ignored
+    r = nlu.parse("I have everything except the FIR", expected="documents", today=TODAY)
+    assert r.slots["documents_all"] is True and r.slots["documents_missing"] == ["fir_or_mlc"]
