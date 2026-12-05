@@ -1,0 +1,70 @@
+[
+  {
+    "policy_number": "HIP-2024-100001",
+    "holder": "Asha Verma",
+    "plan": "SILVER",
+    "status": "ACTIVE",
+    "start_date": "2024-04-01",
+    "end_date": "2027-03-31",
+    "sum_insured": 500000,
+    "used_this_year": 0,
+    "members": [
+      {"member_id": "M1", "name": "Asha Verma", "relation": "self", "dob": "1982-05-10", "declared_ped": []}
+    ]
+  },
+  {
+    "policy_number": "HIP-2025-100002",
+    "holder": "Rohan Mehta",
+    "plan": "GOLD",
+    "status": "ACTIVE",
+    "start_date": "2025-09-01",
+    "end_date": "2026-12-31",
+    "sum_insured": 1000000,
+    "used_this_year": 150000,
+    "members": [
+      {"member_id": "M1", "name": "Rohan Mehta", "relation": "self", "dob": "1976-02-14", "declared_ped": []},
+      {"member_id": "M2", "name": "Priya Mehta", "relation": "spouse", "dob": "1979-08-21", "declared_ped": ["diabetes"]},
+      {"member_id": "M3", "name": "Kabir Mehta", "relation": "son", "dob": "2010-11-03", "declared_ped": []}
+    ]
+  },
+  {
+    "policy_number": "HIP-2023-100003",
+    "holder": "Suresh Iyer",
+    "plan": "SILVER",
+    "status": "LAPSED",
+    "start_date": "2023-01-10",
+    "end_date": "2026-01-09",
+    "sum_insured": 300000,
+    "used_this_year": 0,
+    "members": [
+      {"member_id": "M1", "name": "Suresh Iyer", "relation": "self", "dob": "1970-07-30", "declared_ped": []}
+    ]
+  },
+  {
+    "policy_number": "HIP-2022-100004",
+    "holder": "Meena Pillai",
+    "plan": "GOLD",
+    "status": "ACTIVE",
+    "start_date": "2022-01-15",
+    "end_date": "2027-01-14",
+    "sum_insured": 700000,
+    "used_this_year": 0,
+    "members": [
+      {"member_id": "M1", "name": "Meena Pillai", "relation": "self", "dob": "1961-03-02", "declared_ped": ["hypertension", "heart disease"]}
+    ]
+  },
+  {
+    "policy_number": "HIP-2024-999999",
+    "holder": "Service Error Test",
+    "plan": "SILVER",
+    "status": "ACTIVE",
+    "start_date": "2024-01-01",
+    "end_date": "2027-12-31",
+    "sum_insured": 200000,
+    "used_this_year": 0,
+    "members": [
+      {"member_id": "M1", "name": "Service Error Test", "relation": "self", "dob": "1990-01-01", "declared_ped": []}
+    ],
+    "_simulate": "lookup_error"
+  }
+]
