@@ -1,0 +1,9 @@
+[project]
+name = "health-claim-assistant"
+version = "0.1.0"
+description = "Group 154 - Task-oriented health insurance claim assistant (Conversational AI, Phase I)"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
